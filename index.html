@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>전북대 한옥 관람대</title>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #f4efe6;
+      --muted: rgba(244, 239, 230, 0.72);
+      --panel: rgba(18, 16, 14, 0.55);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background:
+        radial-gradient(1200px 700px at 70% 10%, rgba(196, 154, 92, 0.18), transparent 55%),
+        linear-gradient(180deg, #2a241c 0%, #12110f 55%, #0c0b0a 100%);
+      color: var(--ink);
+      font-family: "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif;
+    }
+    model-viewer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      width: 100vw;
+      height: 100vh;
+      background: transparent;
+      --poster-color: transparent;
+      --progress-bar-color: #d7a15a;
+      --progress-bar-height: 3px;
+    }
+    .hud {
+      position: fixed;
+      z-index: 5;
+      left: 20px;
+      right: 20px;
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      pointer-events: none;
+    }
+    .hud.top { top: 18px; align-items: flex-start; }
+    .hud.bottom { bottom: 18px; align-items: flex-end; }
+    .card {
+      pointer-events: auto;
+      background: var(--panel);
+      border: 1px solid rgba(255, 236, 210, 0.14);
+      border-radius: 16px;
+      backdrop-filter: blur(10px);
+      padding: 14px 16px;
+      max-width: min(420px, 100%);
+    }
+    h1 {
+      margin: 0 0 4px;
+      font-size: 18px;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+    }
+    p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
+    .controls { display: flex; gap: 8px; }
+    button {
+      pointer-events: auto;
+      appearance: none;
+      border: 1px solid rgba(255, 236, 210, 0.2);
+      background: rgba(18, 16, 14, 0.62);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 10px 14px;
+      font: inherit;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    button[aria-pressed="true"] {
+      background: #d7a15a;
+      color: #1a140e;
+      border-color: transparent;
+    }
+    button:hover { border-color: rgba(215, 161, 90, 0.8); }
+    @media (max-width: 640px) {
+      .hud.top, .hud.bottom { left: 12px; right: 12px; }
+      .card { padding: 12px; }
+      h1 { font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="hud top">
+    <div class="card">
+      <h1>전북대 한옥 관람대</h1>
+      <p>드래그로 돌려 보고, 스크롤이나 핀치로 확대할 수 있습니다. 브라우저에서 열리도록 웹용으로 가볍게 줄인 모델입니다.</p>
+    </div>
+  </div>
+
+  <model-viewer
+    id="viewer"
+    src="model.glb"
+    alt="전북대학교 한옥 관람대 3D 모델"
+    camera-controls
+    auto-rotate
+    auto-rotate-delay="0"
+    rotation-per-second="20deg"
+    interaction-prompt="auto"
+    touch-action="pan-y"
+    shadow-intensity="1"
+    shadow-softness="0.8"
+    environment-image="neutral"
+    exposure="1.05"
+    field-of-view="30deg"
+    min-field-of-view="12deg"
+    max-field-of-view="40deg"
+    camera-orbit="40deg 68deg auto"
+    min-camera-orbit="auto 20deg auto"
+    max-camera-orbit="auto 88deg auto">
+  </model-viewer>
+
+  <div class="hud bottom">
+    <div class="controls">
+      <button id="spin" type="button" aria-pressed="true">자동 회전 끄기</button>
+      <button id="reset" type="button">처음 각도</button>
+    </div>
+  </div>
+
+  <script>
+    const viewer = document.getElementById("viewer");
+    const spin = document.getElementById("spin");
+    const reset = document.getElementById("reset");
+    const startOrbit = "40deg 68deg auto";
+
+    function toggleSpin() {
+      viewer.autoRotate = !viewer.autoRotate;
+      const on = viewer.autoRotate;
+      spin.textContent = on ? "자동 회전 끄기" : "자동 회전 켜기";
+      spin.setAttribute("aria-pressed", on ? "true" : "false");
+    }
+
+    function resetView() {
+      viewer.cameraOrbit = startOrbit;
+      viewer.cameraTarget = "auto auto auto";
+      viewer.fieldOfView = "30deg";
+      viewer.jumpCameraToGoal();
+    }
+
+    spin.addEventListener("click", toggleSpin);
+    reset.addEventListener("click", resetView);
+  </script>
+</body>
+</html>
